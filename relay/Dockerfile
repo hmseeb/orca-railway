@@ -2,7 +2,7 @@
 # Build steps are upstream's apps/relay/Dockerfile verbatim; only the source
 # fetch and the volume-ownership entrypoint are ours.
 FROM node:24-alpine AS src
-ARG ORCA_COMMIT=1c61fb73e5ddbacbe1465d2e0506483f57017c5f
+ARG ORCA_COMMIT=98bb6c116ee9f2844960515b787a1bfa1e281056
 RUN apk add --no-cache git && mkdir /orca && cd /orca && git init -q \
  && git remote add origin https://github.com/stablyai/orca \
  && git sparse-checkout set cloud \
