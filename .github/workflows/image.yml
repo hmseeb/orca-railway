@@ -6,7 +6,7 @@ name: Build images
 #   test/relay.sh    relay image: desktop sign-in, upstream splice smoke, admin
 on:
   push:
-    branches: [main]
+    branches: [main, ship/orca-1415]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: ./test/versions.sh 1.4.315
       - uses: docker/setup-buildx-action@v3
       - id: v
         run: echo "version=$(sed -n 's/^ARG ORCA_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
@@ -31,8 +32,21 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: |
+      - name: Publish images from main
+        if: github.ref == 'refs/heads/main'
+        run: |
           for t in latest ${{ steps.v.outputs.version }}; do
             docker tag orca-rw:local ghcr.io/hmseeb/orca-railway:$t && docker push ghcr.io/hmseeb/orca-railway:$t
             docker tag orca-relay-rw:local ghcr.io/hmseeb/orca-railway-relay:$t && docker push ghcr.io/hmseeb/orca-railway-relay:$t
           done
+      - name: Publish immutable 1.4.315 from ship
+        if: github.ref == 'refs/heads/ship/orca-1415'
+        run: |
+          [ "${{ steps.v.outputs.version }}" = "1.4.315" ] || { echo "refusing version ${{ steps.v.outputs.version }}"; exit 1; }
+          for img in orca-railway orca-railway-relay; do
+            if docker manifest inspect "ghcr.io/hmseeb/$img:1.4.315" >/dev/null 2>&1; then
+              echo "refusing existing tag ghcr.io/hmseeb/$img:1.4.315"; exit 1
+            fi
+          done
+          docker tag orca-rw:local ghcr.io/hmseeb/orca-railway:1.4.315 && docker push ghcr.io/hmseeb/orca-railway:1.4.315
+          docker tag orca-relay-rw:local ghcr.io/hmseeb/orca-railway-relay:1.4.315 && docker push ghcr.io/hmseeb/orca-railway-relay:1.4.315
