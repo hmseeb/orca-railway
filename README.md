@@ -26,8 +26,9 @@ After deploying, open the service's Deploy Logs and copy the **Web client URL** 
 ```sh
 docker build -t orca-rw:local .
 ./test/smoke.sh orca-rw:local   # boots, checks pairing, web client, non-root, CLIs
+./test/versions.sh 1.4.315     # every pin matches the target release (needs gh/GH_TOKEN)
 ```
 
-Pushing to `main` builds, smoke-tests and publishes `ghcr.io/hmseeb/orca-railway:<version>` and `:latest`.
+Pushing to `main` builds, smoke-tests and publishes `ghcr.io/hmseeb/orca-railway:<version>` and `:latest`. Pushing to `ship/orca-1415` runs the same pin/build/contract checks but publishes only the new immutable `1.4.315` tag and refuses `latest` or existing tags.
 
 Template maintenance scripts: `build_source.py` (source project), `repair.py` (template config), `deploy_as_stranger.py`, `deploy_status.py`. Design notes and evidence: `template.json`.

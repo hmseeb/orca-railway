@@ -18,7 +18,7 @@ for old in list(cfg["services"]):
 cfg, canvas = json.loads(text), json.loads(ctext)
 tid = str(uuid.uuid4())
 rw.gql("mutation($id: String!, $input: TemplateUpsertConfigInput!) { templateUpsertConfig(id: $id, input: $input) { id } }",
-       {"id": tid, "input": {"name": f"DRAFT-{name}-1.4.309-{tid[:6]}", "workspaceId": mod.WORKSPACE,
+       {"id": tid, "input": {"name": f"DRAFT-{name}-1.4.315-{tid[:6]}", "workspaceId": mod.WORKSPACE,
                               "serializedConfig": cfg, "canvasConfig": canvas}}, internal=True)
 print("DRAFT_TEMPLATE", tid)
 password = secrets.token_urlsafe(15)
@@ -28,5 +28,5 @@ for s in got["services"].values(): print(s["name"], s["source"])
 got["services"][pwsvc]["variables"]["ORCA_PASSWORD"]["value"] = password
 pid = rw.gql("mutation($i: TemplateDeployV2Input!){ templateDeployV2(input:$i){ projectId } }",
              {"i": {"templateId": tid, "workspaceId": MY_PROJECTS, "serializedConfig": got}})["templateDeployV2"]["projectId"]
-rw.gql("mutation($id:String!,$n:String!){ projectUpdate(id:$id, input:{name:$n}){ id } }", {"id": pid, "n": f"orca-{kind}-upgrade-test-1.4.309"})
+rw.gql("mutation($id:String!,$n:String!){ projectUpdate(id:$id, input:{name:$n}){ id } }", {"id": pid, "n": f"orca-{kind}-upgrade-test-1.4.315"})
 print("PROJECT", pid)

@@ -7,12 +7,13 @@
   "icon": "https://raw.githubusercontent.com/stablyai/orca/98584332a31acc0c0d60115edf03486068a35987/resources/icon.png",
   "upstream": {
     "repository": "https://github.com/stablyai/orca",
-    "version": "v1.4.309",
-    "commit": "6c21a7f1b26fa222553c9dbaffd73342982b6369",
+    "version": "v1.4.315",
+    "commit": "6aa3a2aeef65267dc1e9a6dd6f259c98294621da",
+    "$note_bump_1_4_315": "2026-12-20: v1.4.309 -> v1.4.315 (relay commit 6aa3a2ae). Evidence: AppImage assets orca-linux.AppImage and orca-linux-arm64.AppImage still shipped; cloud/apps/relay/Dockerfile blob identical between the tags (sha256 0307060f38d6af1497ed0331860ac2d867095c5916ab5b2a2107ddf352d01c74); relay changes are admin-identity verifier refactor, edge-assignment rejection, and dependency bumps, covered by test/relay.sh in hosted CI. Safe-upgrade branch only: no Railway templates changed.",
     "$note_bump_1_4_309": "2026-12-13: v1.4.291 -> v1.4.309 (relay commit 6c21a7f1). Evidence: AppImage assets orca-linux.AppImage and orca-linux-arm64.AppImage still shipped (upstream now also ships orca-server-linux-*.tar.gz, not adopted); cloud/apps/relay/Dockerfile blob identical between the tags; relay src changes limited to assignment/splice/cell-reserve internals, covered by test/relay.sh in CI.",
     "$note_bump": "2026-12-05: v1.4.277 -> v1.4.291 (relay commit 98bb6c11). Evidence: AppImage assets orca-linux.AppImage and orca-linux-arm64.AppImage unchanged; upstream cloud/apps/relay/Dockerfile identical between the tags; headless doc unchanged. Pushing to main also moves the :latest tag, which no template or script here references (all pin explicit tags).",
     "$note": "Upstream ships desktop packages only (AppImage/deb/rpm/dmg/exe), no server image. Its documented headless path is `orca serve` from the extracted AppImage (docs/reference/headless-linux-server.md), which is what the image wraps.",
-    "verified": "2026-12-13, v1.4.309: draft (unpublished) copies of both templates deployed with templateDeployV2 into My Projects (draft_upgrade.py), all services SUCCESS. Solo: control health 200, / -> /control, wrong password 401, login, QR + web link, wss open; paired browser lists hello-world, main worktree terminal shows seeded commit and Claude Code 2.1.346. w/ Relay: relay /health 200, control login, paired browser lists hello-world with a terminal on the server; test/relay-check.mjs run inside the live relay via railway ssh: PASS (13 checks incl. PKCE sign-in, upstream splice smoke, admin login/list/block/sign-out-all). Published configs upserted and read back field by field: image tags only changed."
+    "verified": "2026-12-20, v1.4.315: remote CI on ship/orca-1415 (pin test, AppImage wrapper build, smoke.sh, control.sh, relay.sh) PASS; immutable images published to GHCR. No Railway template upsert or draft deploy performed; live runtime draft verification pending."
   },
   "positioning": {
     "$note": "The bare slug /deploy/orca is held by Paul Zarudnev's template (0 deploys, created 2026-09-15). It builds a Dockerfile from GitHub on every deploy (slow first boot) and ships no agent CLIs, only node+npm. Ours is a prebuilt GHCR image with Claude Code, Codex, gh, git, build-essential, ripgrep preinstalled, and a documented browser-only pairing flow."
@@ -25,7 +26,7 @@
   },
   "services": {
     "orca": {
-      "image": "ghcr.io/hmseeb/orca-railway:1.4.309",
+      "image": "ghcr.io/hmseeb/orca-railway:1.4.315",
       "build": "Dockerfile in this repo, built + smoke-tested + pushed by .github/workflows/image.yml (amd64 only; Railway is amd64)",
       "startCommand": null,
       "startCommandNote": "Deliberately unset. Railway execs a start command raw and discards ENTRYPOINT; the image relies on tini (PID 1, reaps agent/PTY children) and orca-boot (chowns the root-owned volume, drops to the non-root orca user via setpriv, derives the pairing address).",
