@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./test/versions.sh 1.4.315
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: docker/setup-buildx-action@v3
       - id: v
         run: echo "version=$(sed -n 's/^ARG ORCA_VERSION=//p' Dockerfile)" >> "$GITHUB_OUTPUT"
